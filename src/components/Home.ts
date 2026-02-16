@@ -150,6 +150,16 @@ export default class Home extends Vue {
     try {
       const loadedModel = await this.loader.loadFile(file, group);
       this.loadedModels.push(loadedModel);
+
+      // Check for warnings from the loader
+      const warnings = this.loader.getLoadWarnings();
+      if (warnings.length > 0) {
+        console.warn('USDZ Loader Warnings:', warnings);
+        // If no geometry was loaded, show an error to the user
+        if (loadedModel.getGroup().children.length === 0) {
+          this.error = 'File loaded but no geometry was rendered. Check console for details.';
+        }
+      }
     } catch (e) {
       this.error = e as string;
       console.error("An error occured when trying to load the model" + e);
@@ -202,11 +212,12 @@ export default class Home extends Vue {
       .normalize()
       .multiplyScalar(distance);
 
-    controls.maxDistance = distance * 10;
+    controls.maxDistance = distance * 100;
+    controls.minDistance = distance / 100;
     controls.target.copy(center);
 
-    cam.near = distance / 100;
-    cam.far = distance * 100;
+    cam.near = distance / 1000;
+    cam.far = distance * 1000;
     cam.updateProjectionMatrix();
 
     camera.position.copy(controls.target).sub(direction);
